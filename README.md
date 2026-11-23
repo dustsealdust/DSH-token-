@@ -1,6 +1,6 @@
 ﻿# DSH Token 调优技能集
 
-DeepSeek Harness（DSH）桌面版的**降本 / 排障 / 环境治理**经验包，拆成 6 个可独立引用的 skill（第 6 个是 P 社游戏 Mod 汉化流水线）。
+DeepSeek Harness（DSH）桌面版的**降本 / 排障 / 环境治理**经验包，拆成 7 个可独立引用的 skill（第 7 个是通用游戏崩溃取证，第 6 个是 P 社游戏 Mod 汉化流水线）。
 每个 skill 都自带「适用场景 → 前置条件 → 操作 → 验证 → 风险与边界 → 回滚 → 备注」结构，可直接复制进你的 skills 目录。
 
 许可证：Apache-2.0。
@@ -18,6 +18,7 @@ DeepSeek Harness（DSH）桌面版的**降本 / 排障 / 环境治理**经验包
 | [`dsh-home-migration`](skills/dsh-home-migration/SKILL.md) | 系统盘吃紧导致 `ENOSPC` 时，迁移 `$DSH_HOME` 的正确姿势 | C 盘余量告急、工具写文件失败 |
 | [`dsh-skill-install`](skills/dsh-skill-install/SKILL.md) | 给 DSH 新增/维护自定义技能：放哪、frontmatter 怎么写、分类归谁管 | 想新增或整理一个自定义 skill |
 | [`mod-localization-cn`](skills/mod-localization-cn/SKILL.md) | Paradox 游戏 Mod 汉化：覆盖度扫描 → 翻译 → 写入前硬校验 → 追加复核 → 发布封装 | 要汉化或补漏翻一个 Mod |
+| [`game-crash-forensics`](skills/game-crash-forensics/SKILL.md) | 游戏反复崩溃/读档崩溃的取证流水线：日志时间线 → minidump 异常码 → 存档解包 → 探针 mod 拿托管栈 → 补丁归属表 → A/B 陷阱 | 游戏一启动/一读档就崩、怀疑某个 mod |
 
 ## 通用红线
 
@@ -36,6 +37,7 @@ skills/
   dsh-home-migration/SKILL.md
   dsh-skill-install/SKILL.md
   mod-localization-cn/SKILL.md
+  game-crash-forensics/SKILL.md
 ```
 
 - 整包用：把 `skills/` 整个拷进你的 skills 目录。
