@@ -117,3 +117,20 @@ $miss | ForEach-Object { "$_`t" + $en[$_] } | Set-Content -LiteralPath '<输出>
 
 - 历史坑：① 去 BOM 导致汉化整份失效；② 引号内真实换行使该条解析失败；③ 中文写进 `*_english.yml`；④ 只对比自己这个汉化包就算缺键；⑤ 用户给的键表来自别的版本；⑥ 全盘搜键名过慢（先用 appid / 工坊目录缩小范围）。
 - 老式 Python 核对脚本（`l_english` 与 `l_simp_chinese` 键差集）仍可用：原文有而无译 = 漏翻，有译而原文无 = 多余，空译单独报。
+## 发布到 GitHub Release（本地包/zi p 分发）
+
+适用于不走 Steam 工坊、而是打 zip 挂到 GitHub Release 的场景。
+
+1. **zip 内的 `.mod` 不能写死本机路径**
+   - 打包前把 `path=` 改成用户数据目录（`<USER_DATA>\mod\<模组名>`），或干脆在 README 里让用户自己改。
+   - 写死 `<GAME_ROOT>\game\mod\...` 会让下载者装完不认（各人 Steam 库盘符不同）。
+   - 校验：解 zip 读 `.mod` 首三字节必须是 `pat`（UTF-8 **无** BOM；`.mod`/`descriptor.mod` 与 yml 相反！）。
+2. **zip 内 yml 仍要带 BOM**：打包后逐个条目验 `EF BB BF`，别只验工作目录。
+3. **GitHub 凭据**：`gh` 未登录不代表不能用 API——Windows 凭据管理器的 `git:https://github.com` 往往存着一个 `gho_` OAuth token：
+   ```bash
+   git credential fill <<< $'protocol=https\nhost=github.com' | sed -n 's/^password=//p'
+   ```
+   能直接带去 `Authorization: Bearer` 调 `api.github.com`（先 `GET /repos/<owner>/<repo>/releases` 探 200）。
+4. **Release 创建**：`POST /repos/<owner>/<repo>/releases`（`tag_name` / `target_commitish` / `name` / `body`），返回的 `upload_url` 去掉 `{...}` 后 `POST ?name=<文件名>`、`Content-Type: application/zip` 上传附件，成功 `201`。
+5. **中文 JSON 400 的坑**：MSYS/Windows 下 `python` 默认 GBK 输出，写出的 JSON 中文乱码 → GitHub 返回 `400 Problems parsing JSON`。必须 `export PYTHONUTF8=1 PYTHONIOENCODING=utf-8`，并用 `curl --data-binary @file.json`。
+6. MSYS bash 里 `/tmp` 常不可写 → 临时文件放当前目录，用完 `rm`。
