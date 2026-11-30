@@ -117,7 +117,7 @@ $miss | ForEach-Object { "$_`t" + $en[$_] } | Set-Content -LiteralPath '<输出>
 
 - 历史坑：① 去 BOM 导致汉化整份失效；② 引号内真实换行使该条解析失败；③ 中文写进 `*_english.yml`；④ 只对比自己这个汉化包就算缺键；⑤ 用户给的键表来自别的版本；⑥ 全盘搜键名过慢（先用 appid / 工坊目录缩小范围）。
 - 老式 Python 核对脚本（`l_english` 与 `l_simp_chinese` 键差集）仍可用：原文有而无译 = 漏翻，有译而原文无 = 多余，空译单独报。
-## 发布到 GitHub Release（本地包/zi p 分发）
+## 发布到 GitHub Release（本地包 / zip 分发）
 
 适用于不走 Steam 工坊、而是打 zip 挂到 GitHub Release 的场景。
 
