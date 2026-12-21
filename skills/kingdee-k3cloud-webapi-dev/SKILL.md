@@ -1,6 +1,8 @@
 ---
 name: kingdee-k3cloud-webapi-dev
-description: "金蝶 K3Cloud（星空）WebAPI 开发与排障指南。覆盖 ExecuteBillQuery、Push、Save（含直接 Save PRD_INSTOCK 多行）、Submit/Audit、View、QueryBusinessInfo 的报文格式与常见坑，生产入库/生产汇报单/扫码记录单的业务字段、直推与记录单链、条码账本与余量映射，Zuori magic-script 编写铁律与回读验收方法。当任务涉及金蝶接口拼接、字段探测、下推/保存失败、同物料多分录、操作员回写、扫码入库或 magic-script 报错时使用本技能。"
+description: 金蝶 K3Cloud（星空）WebAPI 开发与排障指南。覆盖 ExecuteBillQuery、Push、Save（含直接 Save PRD_INSTOCK 多行）、Submit/Audit、View、QueryBusinessInfo 的报文格式与常见坑，生产入库/生产汇报单/扫码记录单的业务字段、直推与记录单链、条码账本与余量映射，Zuori magic-script 编写铁律与回读验收方法。当任务涉及金蝶接口拼接、字段探测、下推/保存失败、同物料多分录、操作员回写、扫码入库或 magic-script 报错时使用本技能。
+agent_created: true
+version: 1.1.0
 ---
 
 # 金蝶 K3Cloud WebAPI 开发（含 Zuori magic-script）
