@@ -1,8 +1,7 @@
 ---
 name: kingdee-k3cloud-webapi-dev
-description: 金蝶 K3Cloud（星空）WebAPI 开发与排障指南。覆盖 ExecuteBillQuery、Push、Save（含直接 Save PRD_INSTOCK 多行）、Submit/Audit、View、QueryBusinessInfo 的报文格式与常见坑，生产入库/生产汇报单/扫码记录单的业务字段、直推与记录单链、条码账本与余量映射，Zuori magic-script 编写铁律与回读验收方法。当任务涉及金蝶接口拼接、字段探测、下推/保存失败、同物料多分录、操作员回写、扫码入库或 magic-script 报错时使用本技能。
+description: 金蝶 K3Cloud（星空）WebAPI 开发与排障指南。覆盖 ExecuteBillQuery、Push、Save（含直接 Save PRD_INSTOCK 多行、按物料拆成多张入库单）、Submit/Audit、View、QueryBusinessInfo 的报文格式与常见坑，生产入库/生产汇报单/扫码记录单的业务字段、直推与记录单链、条码账本与余量映射，Zuori magic-script 编写铁律与回读验收方法。当任务涉及金蝶接口拼接、字段探测、下推/保存失败、同物料多分录、按物料拆单、操作员回写、扫码入库或 magic-script 报错时使用本技能。
 agent_created: true
-version: 1.1.0
 ---
 
 # 金蝶 K3Cloud WebAPI 开发（含 Zuori magic-script）
@@ -59,6 +58,16 @@ version: 1.1.0
 - **挂工作流单据不能 Submit**（否则无法审核/删改）；已审核单不能直接 Delete，先 UnAudit；A 态 Save 即累加汇报单已入库量，UnAudit→Delete 会回退。
 - **必填错误看全部 Errors**：第一条“生产汇报类型必填”可能是关账期连带误报，第二条才是真因。
 - **日期**：magic-script 只能用 `new Date().format('yyyy-MM-dd')`；`new java.text.SimpleDateFormat(...).format(new java.util.Date())` 会 `target is null`。读回 `F_UNW_Datetime_83g` 是 ISO 串如 `2026-12-18T20:08:00`。
+
+## 按物料拆单 / 整批扫码记录（GetMORPT V12 实测口径）
+
+- **规则归属后端**：用户要求“不同物料分别生成入库单、同物料多箱合并”时，拆单分组必须在 Zuori `.ms` 的 `saveBatch` 内完成；Vue 只负责把整批 `Entries` 一次提交。不要用前端按物料循环 N 次请求冒充后端规则，否则接口直调会绕过规则，且每次请求生成一张扫码记录单。
+- **目标形态**：一次混合批次 → 1 张 `PAEZ_YPGD_SCRK`（逐箱 N 行）+ M 张 `PRD_INSTOCK`（M=物料数）；多张入库单表头 `F_PAEZ_SMJLNO` 共享同一记录单号；同一物料的订单/批号/仓库维度可在该物料单内形成多条分录。
+- **当前项目实现**：`D:\ai\代码\接口脚本\在用\永锋APP-Zuori-GetMORPT-全功能合并版.ms`，搜 `V12 按物料拆单` / `matListKeys`；版本标记 `[按物料拆单-一物料一单-20261223h]`。前端为 `D:\ai\代码\页面\永锋APP-扫码汇报-全功能合并版-代码设计版.vue` 的 `submitAll()`，必须保持一次 `action:"saveBatch"`。
+- **发布生效判据**：`.ms` 贴回 Zuori GetMORPT 并发布、`.vue` 贴入表单代码设计并保存；返回必须带 h 标记。只看到“一物料一单”不能证明后端新版生效——若前端把每个物料拆成单独请求，旧后端也会生成同形单据。
+- **架构误判信号**：一次页面“统一提交”后出现多张 `PAEZ_YPGD_SCRK`，且与入库单一一对应、创建时间相差 1–3 秒，优先检查 Zuori 中 Vue 是否仍是旧的 `matGroups` / `for (...) fetch(saveBatch)` 循环版。
+- **最小混合回归（2026-12-23 19:00 已通过）**：箱 `202612210002001`（`2001020602` ×1，源 `118178/193130`，YF102）+ `202612010011013`（`3001020811` ×5，源 `120810/219459`，YF103，批号 `202612`）。实测 `SCRK00346604/605`（FID `706197/706198`）为 2 张 C 态入库单、各 1 条分录，共享记录单 `YF202612230010`（FID `349520`，A 态 2 行）；占用变为 `193130=1`、`219459=215`。
+- **完整交接经验**：`D:\ai\永锋APP-交接文档\03-SCRKBILL整单提交-攻关经验速查.md` 第十节；当日原始证据和清理记录看 `D:\ai\.workbuddy\memory\2026-12-23.md`。
 
 ## 直接 Save PRD_INSTOCK（一单 N 行，每箱一行）
 - **完整 Save 参数（照 `SCBillSave`，缺一不可）**：
@@ -129,7 +138,9 @@ version: 1.1.0
 | 下推不成功…参考条件3、4 | 条件3 `StockInLimitH > RepQuaSelQty - ReworkQty` 不满足 |
 | 批号为空，请录入批号 | 批次管理物料 Push 未带批号 → IsDraftWhenSaveFail + Save FLot |
 | 仓库/库存状态必填 | 汇报单下推后 Save 未同时写 FStockId/FStockStatusId；或把表头字段塞进了补分录的 NeedUpDateFields 触发整单校验 |
-| 条码已存在，生成单据失败！ | 扫码记录单插件防重，整批失败 → 提交前 EBQ 预检并汇总全部重复提示，剔除后再提交 |
+| 条码已存在，生成单据失败！ | 扫码记录单插件防重，整批失败 → 提交前 EBQ 预检并汇总全部重复提示，剔除后再提交；重测同箱前先按 FID 删净入库单和记录单 |
+| 混合物料一次提交却生成多张扫码记录单 | Zuori 表单仍在运行旧 Vue 按物料循环版，前端发了多次 `saveBatch`；恢复整批 `Entries` 一次请求，并确认后端 V12 已发布 |
+| 只看到一物料一单，但不确定后端是否为 V12 | 单物料请求在旧版/新版下同形；看返回 h 标记，或用两物料一次整批请求验证是否仅 1 张记录单且多入库单共享 `F_PAEZ_SMJLNO` |
 | 多行 Save 只存了 1 行 | Save 参数缺 `IsEntryBatchFill:'false'` 等完整项，被静默吞行 |
 | 执行失败: target is null | magic-script 空对象 / 未 import 类 / `getString` 当属性 / null 变量 |
 | 接口参数data格式错误，无法解析为JSON | Submit/Audit/Delete 第二参传数组而非 JSON 字符串 |
@@ -165,9 +176,11 @@ python -c "import sys;sys.path.insert(0,'代码/工具脚本');from k3cli import
 ```
 
 ## 验收清单
-- [ ] 目标单 `FDocumentStatus` 符合预期（A/C）
-- [ ] 分录数 = 箱数（一单 N 行），每行数量/批号/仓库/库存状态/箱码 `F_PAEZ_APPNOTE`/班次/操作员回读正确
-- [ ] 表头 `F_PAEZ_SMJLNO` 与扫码记录单号一致，记录单行数 = 箱数且无重复条码
-- [ ] `FEntity_Link.RuleId` 正确（下推单 `PRD_MORPT2INSTOCK`；直推单按实际写法）
+- [ ] 目标单 `FDocumentStatus` 符合预期（入库单通常 C，扫码记录单通常 A）
+- [ ] 扫码记录单行数 = 箱数且无重复条码；整批后端拆单场景只有 1 张记录单
+- [ ] 入库单张数符合口径：旧合并版可一单多物料行；V12 为一物料一张 `PRD_INSTOCK`，同物料多箱/多维度按后端规则合并
+- [ ] 每张入库单分录数量/批号/仓库/库存状态/箱码 `F_PAEZ_APPNOTE`/班次/操作员回读正确；入库分录数不必机械等于箱数（同物料会合并）
+- [ ] V12 多张入库单表头 `F_PAEZ_SMJLNO` 等于同一个扫码记录单号；旧合并版则是入库单号与该字段一一对应
+- [ ] `FEntity_Link.RuleId` 或源单字段正确（下推单 `PRD_MORPT2INSTOCK`；直接 Save 按实际 `FSrcInterId/FSrcEntryId` + Link）
 - [ ] 汇报单 `FStockInQuaSelOty` 累加正确、箱码账本合计正确；多汇报单按 FID 累计扣减无串单
-- [ ] 失败残单按 FID 删净（UnAudit→Delete 入库单→删记录单）；新版本标记出现在返回里
+- [ ] 失败残单按 FID 删净（UnAudit→Delete 入库单→删记录单），回读箱码和占用回退；新版本标记（如 `20261223h`）出现在返回里
