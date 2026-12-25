@@ -1,6 +1,6 @@
-﻿# DSH Token 调优技能集
+# DSH Token 调优技能集
 
-DeepSeek Harness（DSH）桌面版的**降本 / 排障 / 环境治理**经验包，拆成 7 个可独立引用的 skill（第 7 个是通用游戏崩溃取证，第 6 个是 P 社游戏 Mod 汉化流水线）。
+DeepSeek Harness（DSH）桌面版的**降本 / 排障 / 环境治理**经验包，另收金蝶 / Zuori 二开交付与游戏取证、Mod 汉化流水线，目前共 9 个可独立引用的 skill。
 每个 skill 都自带「适用场景 → 前置条件 → 操作 → 验证 → 风险与边界 → 回滚 → 备注」结构，可直接复制进你的 skills 目录。
 
 许可证：Apache-2.0。
@@ -19,6 +19,7 @@ DeepSeek Harness（DSH）桌面版的**降本 / 排障 / 环境治理**经验包
 | [`dsh-skill-install`](skills/dsh-skill-install/SKILL.md) | 给 DSH 新增/维护自定义技能：放哪、frontmatter 怎么写、分类归谁管 | 想新增或整理一个自定义 skill |
 | [`mod-localization-cn`](skills/mod-localization-cn/SKILL.md) | Paradox 游戏 Mod 汉化：覆盖度扫描 → 翻译 → 写入前硬校验 → 追加复核 → 发布封装；含 GitHub Release（zip）分发与凭据坑 | 要汉化或补漏翻一个 Mod，或把汉化包挂到 GitHub Release |
 | [`game-crash-forensics`](skills/game-crash-forensics/SKILL.md) | 游戏反复崩溃/读档崩溃的取证流水线：日志时间线 → minidump 异常码 → 存档解包 → 探针 mod 拿托管栈 → 补丁归属表 → A/B 陷阱 | 游戏一启动/一读档就崩、怀疑某个 mod |
+| [`kingdee-secondary-dev`](skills/kingdee-secondary-dev/SKILL.md) | 金蝶 / Zuori 二开交付统合版：雪琪 LIMS 的 magic-api、Zuori Vue、PostgreSQL 验收，以及永锋 APP 的金蝶 K3Cloud WebAPI、生产入库与扫码记录单 | 做二开、调金蝶接口、改 LIMS 收样/样品明细/实验检测、贴回脚本或查库验收 |
 
 ## 通用红线
 
@@ -38,6 +39,7 @@ skills/
   dsh-skill-install/SKILL.md
   mod-localization-cn/SKILL.md
   game-crash-forensics/SKILL.md
+  kingdee-secondary-dev/SKILL.md
 ```
 
 - 整包用：把 `skills/` 整个拷进你的 skills 目录。

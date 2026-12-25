@@ -1,6 +1,12 @@
-﻿# 更新记录
+# 更新记录
 
 本仓库的技能按「目录即版本」维护：每个 skill 一个目录，README 索引表与目录必须同步。
+
+## v1.3.0 — 2026-12-25
+
+- 新增 `kingdee-secondary-dev`：把原 `kingdee-k3cloud-webapi-dev`、`lims-magic-vue-delivery` 及 LIMS 相关参考合并为统一入口，金蝶 WebAPI 全文收进 `references/kingdee-webapi.md`
+- 旧 `kingdee-k3cloud-webapi-dev` 目录已删（v1.2.0 的按物料拆单口径随全文保留）
+- README 索引表、使用目录树与技能目录同步
 
 ## v1.2.0 — 2026-11-23
 
